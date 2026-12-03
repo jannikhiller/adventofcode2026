@@ -4,7 +4,7 @@
 }:
 
 {
-  packages = [ pkgs.git pkgs.jujutsu ];
+  packages = with pkgs; [ git jujutsu black ];
 
   languages.python.enable = true;
 }
