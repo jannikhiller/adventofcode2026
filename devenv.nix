@@ -4,7 +4,16 @@
 }:
 
 {
-  packages = with pkgs; [ git jujutsu black ];
+  packages = with pkgs; [
+    git
+    jujutsu
+    black
+  ];
 
-  languages.python.enable = true;
+  languages.python = {
+    enable = true;
+    package = pkgs.python3.withPackages (ps: [
+      ps.numpy
+    ]);
+  };
 }
