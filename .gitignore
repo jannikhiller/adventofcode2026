@@ -1,4 +1,7 @@
-input*
+inputs/*
+.env
+
+__pycache__
 
 # Devenv
 .devenv*
