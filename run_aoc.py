@@ -2,13 +2,11 @@
 
 import argparse
 import datetime
+import functools
 import os
 import subprocess
 from pathlib import Path
 from subprocess import PIPE
-
-import requests
-from bs4 import BeautifulSoup
 
 YEAR = 2026
 DAYS = 12
@@ -16,17 +14,24 @@ TZ = datetime.timezone(datetime.timedelta(hours=-5))
 PROJECT_ROOT = Path(__file__).parent
 
 
-session = requests.Session()
-cookie = os.getenv("AOC_SESSION")
-if cookie is None:
-    raise RuntimeError("No session cookie in the environment.")
-requests.utils.add_dict_to_cookiejar(session.cookies, {"session": cookie})
+@functools.cache
+def get_session():
+    import requests
+
+    session = requests.Session()
+    cookie = os.getenv("AOC_SESSION")
+    if cookie is None:
+        raise RuntimeError("No session cookie in the environment.")
+    requests.utils.add_dict_to_cookiejar(session.cookies, {"session": cookie})
+    return session
 
 
 def get_input(day: int) -> str:
     path = PROJECT_ROOT / f"inputs/input_{day:02}"
     if not path.is_file():
-        input = session.get(f"https://adventofcode.com/{YEAR}/day/{day}/input").text
+        input = (
+            get_session().get(f"https://adventofcode.com/{YEAR}/day/{day}/input").text
+        )
         with open(path, "w") as file:
             file.write(input)
     with open(path, "r") as file:
@@ -34,8 +39,10 @@ def get_input(day: int) -> str:
 
 
 def submit(day: int, part: int, submission: int) -> str:
+    from bs4 import BeautifulSoup
+
     assert part in (1, 2)
-    result = session.post(
+    result = get_session().post(
         f"https://adventofcode.com/{YEAR}/day/{day}/answer",
         data={"level": part, "answer": submission},
     )
