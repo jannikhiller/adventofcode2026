@@ -70,64 +70,6 @@ for block in sys.stdin.read().split("\n\n\n"):
     graphs[id] = graph
 
 
-def to_symbol(graph: Graph) -> str:
-    match [
-        c in graph
-        for c in [
-            ("left", "top"),
-            ("left", "bottom"),
-            ("left", "right"),
-            ("top", "bottom"),
-            ("top", "right"),
-            ("bottom", "right"),
-        ]
-    ]:
-        case (False, False, False, False, False, False):
-            return " "
-        case (True, False, False, False, False, False):
-            return "┘"
-        case (False, True, False, False, False, False):
-            return "┐"
-        case (False, False, True, False, False, False):
-            return "─"
-        case (False, False, False, True, False, False):
-            return "│"
-        case (False, False, False, False, True, False):
-            return "└"
-        case (False, False, False, False, False, True):
-            return "┌"
-        case (True, True, False, True, False, False):
-            return "┤"
-        case (True, False, True, False, True, False):
-            return "┴"
-        case (False, True, True, False, False, True):
-            return "┬"
-        case (False, False, False, True, True, True):
-            return "├"
-        case (True, True, True, True, True, True):
-            return "┼"
-        case (True, False, False, False, False, True):
-            return "🮨"
-        case (False, True, False, False, True, False):
-            return "🮩"
-        case _:
-            raise ValueError(f"{graph} is not reflexive or not transitive")
-
-
-def print_room(
-    room: list[str], graphs: dict[str, Graph], name: str | None = None
-) -> None:
-    if name is not None:
-        print(name, to_symbol(graphs[name]))
-        print()
-    for i, row in enumerate(room):
-        out_line = f"{i:2}: "
-        for id in row:
-            out_line += to_symbol(graphs[id])
-        print(out_line)
-    print()
-
-
 def get_grid_coordinates(
     connection_point: tuple[int, int], entry_dir: str
 ) -> tuple[int, int]:
@@ -182,7 +124,8 @@ def dijkstra(
 def recurse_graph(room: list[str], graphs: dict[str, Graph]) -> Graph:
     n = len(room)
     m = len(room[0])
-    # the connection point graph has (2*n+1) * m + n nodes.
+    # the connection point graph is a (2*n+1) * (m + 1) grid,
+    # where the points of the last col are only included in odd rows
     # a node at grid position i,j has connection_points
     # left: (2i+1, j), top: (2i, j), right: (2i+1, j+1), bottom: (2i+2, j)
     connection_points = [
